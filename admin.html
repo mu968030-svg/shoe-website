@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoleX Admin</title>
+<style>
+:root{color-scheme:light dark;--l:rgba(128,128,128,.35);--ac:#b8924a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:Canvas;color:CanvasText}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+h1{font-size:20px;margin:0}h1 b{color:var(--ac)}
+nav{display:flex;gap:6px}
+button,input,select{font:inherit}
+button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--l);background:none;color:inherit;cursor:pointer}
+button.pri{background:CanvasText;color:Canvas;border-color:CanvasText}
+button[aria-pressed="true"]{background:CanvasText;color:Canvas}
+button.del{color:#d33}
+input,select{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--l);background:Canvas;color:inherit;width:100%;min-width:0}
+input[type=checkbox]{width:20px;min-height:20px}
+main{padding:20px;max-width:1300px;margin:0 auto}
+.card{border:1px solid var(--l);border-radius:14px;padding:16px;margin-bottom:18px}
+.card h2{font-size:16px;margin:0 0 12px}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.add label{font-size:13px;display:block}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{font-size:13px;text-align:left;padding:6px;border-bottom:1px solid var(--l)}
+td{padding:6px;border-bottom:1px solid var(--l);vertical-align:middle}
+.th{width:64px;height:40px;object-fit:contain;border-radius:6px;background:rgba(128,128,128,.15);display:block;margin-bottom:4px}
+.up{display:inline-block;font-size:12px;border:1px solid var(--l);border-radius:8px;padding:4px 8px;cursor:pointer}
+.tc{text-align:center}
+#login{max-width:340px;margin:12vh auto;padding:0 20px}
+#login form{display:grid;gap:12px}
+.err{color:#d33;min-height:1.4em;margin:0}
+.o{border:1px solid var(--l);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;gap:4px}
+.o .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.mut{opacity:.7;font-size:13px}
+#t{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#t.on{opacity:1}
+.th.none{display:grid;place-items:center;font-size:11px;opacity:.7;height:40px}
+.bar{height:8px;border-radius:99px;background:var(--l);overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;padding:28px 16px;border:2px dashed var(--l);border-radius:14px;cursor:pointer}
+.drop.on,.pimg.on{border-color:var(--ac);background:rgba(184,146,74,.12)}
+.drop b{font-size:16px}
+.sr{display:grid;grid-template-columns:56px 1fr minmax(160px,260px) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--l)}
+.sr img{width:56px;height:44px;object-fit:cover;border-radius:6px}
+.sr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.warn{color:#c80;font-size:12px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ph{border:1px solid var(--l);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start}
+.pimg{display:grid;place-items:center;aspect-ratio:420/260;border:2px dashed transparent;border-radius:10px;background:rgba(128,128,128,.13);cursor:pointer;overflow:hidden;text-align:center;font-size:13px}
+.pimg img{width:100%;height:100%;object-fit:contain}
+.pimg span{opacity:.7;padding:8px}
+.ph .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ph .acts button,.ph .acts .up{min-height:34px;display:inline-flex;align-items:center;font-size:13px}
+.ok{color:#2a9d4a}.ph b{font-size:14px}
+@media(max-width:640px){.sr{grid-template-columns:56px 1fr}.sr select{grid-column:1/-1}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Sole<b>X</b> Admin</h1>
+  <p class="mut">Log in to manage products, photos and orders.</p>
+  <form id="lf"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password" required><button class="pri">Log in</button><p class="err" id="le" role="alert"></p></form>
+</section>
+
+<div id="app" hidden>
+<header>
+  <h1>Sole<b>X</b> Admin</h1>
+  <nav><button id="th" aria-pressed="true">Photos</button><button id="tp" aria-pressed="false">Products</button><button id="to" aria-pressed="false">Orders</button><a href="/" target="_blank" style="align-self:center;margin-left:8px;color:inherit">View store</a></nav>
+</header>
+<main>
+  <div id="vh">
+    <div class="card"><h2>Shoe photos <span class="mut" id="hc"></span></h2>
+      <div class="bar"><i id="hb"></i></div>
+      <label class="drop" id="dz"><b>Drop photos here, or click to choose</b>
+        <span class="mut">Select many at once. Name each file after the shoe (e.g. <i>nike-air-force-1.jpg</i>) and it is matched automatically; you can fix any match before saving.</span>
+        <input id="bulk" type="file" accept="image/*" multiple hidden></label>
+      <div id="stage" hidden>
+        <h2 style="margin-top:16px">Check the matches <span class="mut" id="sc"></span></h2>
+        <div id="sl"></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="pri" id="go">Upload photos</button><button id="cl">Clear</button></div>
+      </div>
+    </div>
+    <div class="card"><h2>Each shoe</h2>
+      <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="miss"> Show only shoes without a photo</label>
+      <div class="pg" id="pg"></div>
+    </div>
+  </div>
+  <div id="vp" hidden>
+    <div class="card"><h2>Add a shoe</h2>
+      <form class="add" id="af">
+        <label>Brand<input name="brand" required placeholder="Nike"></label>
+        <label>Model name<input name="name" required placeholder="Air Force 1 ’07"></label>
+        <label>Category<select name="cat" id="acat"></select></label>
+        <label>MRP (₹)<input name="mrp" type="number" min="1" required></label>
+        <label>Selling price (₹)<input name="price" type="number" min="1" required></label>
+        <label>Photo<input name="file" type="file" accept="image/*"></label>
+        <button class="pri">Add shoe</button>
+      </form>
+    </div>
+    <div class="card"><h2>All shoes <span class="mut" id="cnt"></span></h2>
+      <p class="mut" style="margin-top:0">Changes save automatically when you leave a field. “Visible” hides a shoe from the store without deleting it.</p>
+      <div class="tw"><table><thead><tr><th>Photo</th><th>Brand</th><th>Model</th><th>Category</th><th>MRP</th><th>Price</th><th class="tc">In stock</th><th class="tc">Visible</th><th></th></tr></thead><tbody id="pb"></tbody></table></div>
+    </div>
+  </div>
+  <div id="vo" hidden><div class="card"><h2>Orders <span class="mut" id="oc"></span></h2><div id="ol"></div></div></div>
+</main>
+</div>
+<div id="t" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Running","Lifestyle","Basketball","Training","Sneakers","Boots"];
+const STS=["Placed","Packed","Shipped","Out for delivery","Delivered","Cancelled"];
+const inr=v=>"₹"+Number(v).toLocaleString("en-IN");
+let P=[],O=[],tm;
+function toast(m){const e=$("#t");e.textContent=m;e.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("on"),2000)}
+function show(ok){$("#login").hidden=ok;$("#app").hidden=!ok}
+async function api(m,u,b){
+  const r=await fetch(u,{method:m,headers:b?{"Content-Type":"application/json"}:{},body:b?JSON.stringify(b):undefined});
+  if(r.status===401&&u!=="/api/admin/login"){show(false);throw new Error("Please log in")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"Something went wrong");
+  return j;
+}
+async function prep(f){ // shrink big phone photos to 1000px WebP
+  try{const b=await createImageBitmap(f),s=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement("canvas");
+    c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    const bl=await new Promise(r=>c.toBlob(r,"image/webp",.88));return bl&&bl.type==="image/webp"?bl:f}catch(e){return f}
+}
+async function upload(id,f){
+  const bl=await prep(f),r=await fetch("/api/admin/upload?id="+id,{method:"POST",headers:{"Content-Type":bl.type},body:bl});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"Upload failed");
+}
+$("#acat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+
+function rows(){
+  grid();if(typeof ST!=="undefined"&&ST.length)stage();
+  $("#cnt").textContent="("+P.length+")";
+  $("#pb").innerHTML=P.map(p=>`<tr data-id="${p.id}">
+    <td>${p.img?`<img class="th" alt="" src="/images/${esc(p.img)}">`:`<div class="th none">No photo</div>`}<label class="up">Change photo<input type="file" accept="image/*" hidden></label></td>
+    <td><input data-f="brand" value="${esc(p.brand)}"></td>
+    <td><input data-f="name" value="${esc(p.name)}"></td>
+    <td><select data-f="cat">${CATS.map(c=>`<option${c===p.cat?" selected":""}>${c}</option>`).join("")}</select></td>
+    <td><input data-f="mrp" type="number" min="1" value="${p.mrp}"></td>
+    <td><input data-f="price" type="number" min="1" value="${p.price}"></td>
+    <td class="tc"><input data-f="stock" type="checkbox"${p.stock?" checked":""} aria-label="In stock"></td>
+    <td class="tc"><input data-f="active" type="checkbox"${p.active?" checked":""} aria-label="Visible"></td>
+    <td><button class="del" data-del>Delete</button></td></tr>`).join("");
+}
+async function loadP(){P=await api("GET","/api/admin/products");rows()}
+async function loadO(){
+  O=await api("GET","/api/admin/orders");$("#oc").textContent="("+O.length+")";
+  $("#ol").innerHTML=O.length?O.map(o=>`<div class="o" data-ref="${esc(o.ref)}"><div class="top"><b>${esc(o.ref)}</b>
+    <select aria-label="Order status">${STS.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
+    <div>${esc(o.customer.n)} · ${esc(o.customer.ph)} · ${esc(o.customer.em)}</div>
+    <div class="mut">${esc(o.customer.ad)}, ${esc(o.customer.ct)}, ${esc(o.customer.st)} ${esc(o.customer.pc)}</div>
+    <div>${o.items.map(i=>esc(i.name)+" (UK "+i.size+") × "+i.qty).join("<br>")}</div>
+    <div><b>${inr(o.total)}</b> <span class="mut">· ${esc({upi:"UPI",card:"Cards and netbanking",cod:"Cash on delivery"}[o.pay]||o.pay)} · ${new Date(o.ts).toLocaleString("en-IN")}</span></div></div>`).join(""):'<p class="mut">No orders yet. Orders placed on the store appear here.</p>';
+}
+function tab(n){ // n: "h" photos, "p" products, "o" orders
+  [["h","#vh","#th"],["p","#vp","#tp"],["o","#vo","#to"]].forEach(([k,v,b])=>{$(v).hidden=k!==n;$(b).setAttribute("aria-pressed",k===n)});
+  if(n==="o")loadO().catch(e=>toast(e.message));
+}
+$("#th").onclick=()=>tab("h");$("#tp").onclick=()=>tab("p");$("#to").onclick=()=>tab("o");
+
+/* ---------- Photos tab ---------- */
+const imgOk=f=>f&&/^image\//.test(f.type);
+function grid(){
+  const have=P.filter(p=>p.img).length;
+  $("#hc").textContent=P.length?"("+have+" of "+P.length+" shoes have a photo)":"";
+  $("#hb").style.width=(P.length?have/P.length*100:0)+"%";
+  const list=$("#miss").checked?P.filter(p=>!p.img):P;
+  $("#pg").innerHTML=list.length?list.map(p=>`<div class="ph" data-id="${p.id}">
+    <label class="pimg">${p.img?`<img alt="${esc(p.brand+" "+p.name)}" src="/images/${esc(p.img)}">`:"<span>No photo yet.<br>Click or drop a photo here</span>"}<input type="file" accept="image/*" hidden></label>
+    <b>${esc(p.name)}</b><span class="mut">${esc(p.brand)} · ${esc(p.cat)}${p.active?"":" · hidden"}</span>
+    <div class="acts"><label class="up">${p.img?"Change photo":"Upload photo"}<input type="file" accept="image/*" hidden></label>${p.img?'<button data-rm>Remove</button>':""}${p.img?'<span class="ok" style="align-self:center">✓ on store</span>':""}</div></div>`).join(""):'<p class="mut">Every shoe has a photo. 🎉</p>';
+}
+$("#miss").onchange=grid;
+async function putPhoto(id,f){
+  if(!imgOk(f)){toast("That is not an image file");return}
+  try{toast("Uploading…");await upload(id,f);await loadP();toast("Photo saved")}catch(x){toast(x.message)}
+}
+$("#pg").addEventListener("change",e=>{
+  const c=e.target.closest(".ph");if(!c||e.target.type!=="file")return;
+  const f=e.target.files[0];if(f)putPhoto(+c.dataset.id,f);
+});
+$("#pg").addEventListener("click",async e=>{
+  if(!e.target.matches("[data-rm]"))return;const p=P.find(x=>x.id===+e.target.closest(".ph").dataset.id);
+  if(!confirm("Remove the photo of "+p.brand+" "+p.name+"?"))return;
+  try{await api("DELETE","/api/admin/photo?id="+p.id);await loadP();toast("Photo removed")}catch(x){toast(x.message)}
+});
+const stop=e=>{e.preventDefault();e.stopPropagation()};
+$("#pg").addEventListener("dragover",e=>{const t=e.target.closest(".pimg");if(t){stop(e);t.classList.add("on")}});
+$("#pg").addEventListener("dragleave",e=>{const t=e.target.closest(".pimg");if(t)t.classList.remove("on")});
+$("#pg").addEventListener("drop",e=>{
+  const t=e.target.closest(".pimg");if(!t)return;stop(e);t.classList.remove("on");
+  const f=e.dataTransfer.files[0];if(f)putPhoto(+t.closest(".ph").dataset.id,f);
+});
+
+// bulk upload with automatic name matching
+let ST=[]; // {f, url, pid}
+const toks=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,"").replace(/[’']/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+function guess(file){
+  const ft=toks(file.name);let best=0,bid=0,tie=false;
+  P.forEach(p=>{
+    const pt=toks(p.brand+" "+p.name),hit=pt.filter(t=>ft.includes(t)).length;
+    const sc=hit/pt.length-0.05*(ft.length-hit);
+    if(hit>=2&&sc>best+1e-9){best=sc;bid=p.id;tie=false}else if(hit>=2&&Math.abs(sc-best)<1e-9)tie=true;
+  });
+  return best>=0.5&&!tie?bid:0;
+}
+function addFiles(files){
+  const fs=[...files].filter(imgOk);
+  if(files.length&&!fs.length)toast("Please choose image files (JPG, PNG or WebP)");
+  fs.forEach(f=>ST.push({f,url:URL.createObjectURL(f),pid:guess(f)}));
+  stage();
+}
+function stage(){
+  $("#stage").hidden=!ST.length;
+  const used={};ST.forEach(s=>{if(s.pid)used[s.pid]=(used[s.pid]||0)+1});
+  const n=ST.filter(s=>s.pid).length;
+  $("#sc").textContent="("+n+" of "+ST.length+" matched)";
+  $("#go").textContent="Upload "+n+" photo"+(n===1?"":"s");$("#go").disabled=!n;
+  $("#sl").innerHTML=ST.map((s,i)=>`<div class="sr" data-i="${i}"><img alt="" src="${s.url}"><div><div class="nm">${esc(s.f.name)}</div>${s.pid&&used[s.pid]>1?'<div class="warn">Same shoe picked twice: only the last one is saved</div>':""}</div>
+    <select aria-label="Which shoe is ${esc(s.f.name)}?"><option value="0">Skip this photo</option>${P.map(p=>`<option value="${p.id}"${p.id===s.pid?" selected":""}>${esc(p.brand+" "+p.name)}${p.img?" (has photo)":""}</option>`).join("")}</select>
+    <button data-x aria-label="Remove from list">✕</button></div>`).join("");
+}
+$("#bulk").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+["dragenter","dragover"].forEach(v=>$("#dz").addEventListener(v,e=>{stop(e);$("#dz").classList.add("on")}));
+["dragleave","drop"].forEach(v=>$("#dz").addEventListener(v,e=>{stop(e);$("#dz").classList.remove("on")}));
+$("#dz").addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+$("#sl").addEventListener("change",e=>{const r=e.target.closest(".sr");if(r){ST[+r.dataset.i].pid=+e.target.value;stage()}});
+$("#sl").addEventListener("click",e=>{if(!e.target.matches("[data-x]"))return;const i=+e.target.closest(".sr").dataset.i;URL.revokeObjectURL(ST[i].url);ST.splice(i,1);stage()});
+function clearStage(){ST.forEach(s=>URL.revokeObjectURL(s.url));ST=[];stage()}
+$("#cl").onclick=clearStage;
+$("#go").onclick=async()=>{
+  const last={};ST.forEach(s=>{if(s.pid)last[s.pid]=s}); // keep the last file per shoe
+  const jobs=Object.values(last);let ok=0,bad=[];$("#go").disabled=true;
+  for(const s of jobs){
+    try{toast("Uploading "+(ok+bad.length+1)+" of "+jobs.length+"…");await upload(s.pid,s.f);ok++}catch(x){bad.push(s.f.name+": "+x.message)}
+  }
+  await loadP();
+  if(bad.length){toast(ok+" saved, "+bad.length+" failed");alert("These photos did not upload:\n\n"+bad.join("\n"));stage()}
+  else{clearStage();toast(ok+" photo"+(ok===1?"":"s")+" saved")}
+};
+
+$("#lf").onsubmit=async e=>{
+  e.preventDefault();$("#le").textContent="";
+  try{await api("POST","/api/admin/login",{password:$("#pw").value});$("#pw").value="";show(true);await loadP()}
+  catch(x){$("#le").textContent=x.message}
+};
+$("#af").onsubmit=async e=>{
+  e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));const file=f.file.files[0];delete d.file;
+  try{const n=await api("POST","/api/admin/products",d);if(file)await upload(n.id,file);f.reset();await loadP();toast("Shoe added")}
+  catch(x){toast(x.message)}
+};
+$("#pb").addEventListener("change",async e=>{
+  const tr=e.target.closest("tr");if(!tr)return;const id=+tr.dataset.id;
+  if(e.target.type==="file"){const f=e.target.files[0];if(!f)return;
+    try{toast("Uploading…");await upload(id,f);await loadP();toast("Photo saved")}catch(x){toast(x.message)}return}
+  const d={};tr.querySelectorAll("[data-f]").forEach(i=>d[i.dataset.f]=i.type==="checkbox"?i.checked:i.value);
+  try{await api("PUT","/api/admin/products/"+id,d);toast("Saved")}catch(x){toast(x.message);loadP()}
+});
+$("#pb").addEventListener("click",async e=>{
+  if(!e.target.matches("[data-del]"))return;const tr=e.target.closest("tr"),p=P.find(x=>x.id===+tr.dataset.id);
+  if(!confirm("Delete "+p.brand+" "+p.name+"? This cannot be undone."))return;
+  try{await api("DELETE","/api/admin/products/"+p.id);await loadP();toast("Deleted")}catch(x){toast(x.message)}
+});
+$("#ol").addEventListener("change",async e=>{
+  const o=e.target.closest(".o");if(!o)return;
+  try{await api("PUT","/api/admin/orders/"+o.dataset.ref,{status:e.target.value});toast("Order updated")}catch(x){toast(x.message)}
+});
+api("GET","/api/admin/products").then(d=>{P=d;show(true);rows()}).catch(()=>show(false));
+</script>
+</body>
+</html>
